@@ -4,22 +4,26 @@
 """Bump the monorepo's synthetic root version from per-package version changes.
 
 The root `pyproject.toml` version and root `CHANGELOG.md` are not released on
-their own — they are a derived summary of whatever package versions changed
-since the last release on `main`. This script computes that summary: it
-compares every `packages/*/pyproject.toml` version against the same file on
-a base ref (`origin/main` by default), classifies each changed package's
-bump as major, minor or patch, and bumps the root version already on disk by
-the highest severity found. A brand new package (absent from the base ref)
-counts as a minor bump — additive, not breaking, but more than a patch. The
-base ref is only used to detect which packages changed; the root version
-itself is always bumped from what's currently committed, since the root
-version at `base` can lag behind (e.g. a prior synthetic bump not yet
-released to `main`).
+their own — they are a derived summary of package version changes. This
+script computes that summary: it compares every `packages/*/pyproject.toml`
+version against the same file on a base ref, classifies each changed
+package's bump as major, minor or patch, and bumps the root version already
+on disk by the highest severity found. A brand new package (absent from the
+base ref) counts as a minor bump — additive, not breaking, but more than a
+patch.
+
+When bumping, the base ref defaults to the commit where the root version
+last changed. Each new changelog section then lists only the package
+changes since the section below it. When checking, the base ref defaults to
+`origin/main`, since the check asks whether the root version moved past the
+last release.
 
 Usage:
     python scripts/bump_synthetic_version.py [--base REF] [--check]
 
-    --base REF   Git ref to diff package versions against (default: origin/main)
+    --base REF   Git ref to diff package versions against. Default: the
+                 commit where the root version last changed when bumping,
+                 origin/main with --check.
     --check      Do not write. Exit non-zero if the committed root
                  pyproject.toml / CHANGELOG.md are not already up to date,
                  printing the diff and the command to fix it. Used in CI.
@@ -75,6 +79,23 @@ def version_at_ref(root: Path, ref: str, relative_path: str) -> str | None:
         return None
     match = re.search(r'^version\s*=\s*"([^"]+)"', result.stdout, re.MULTILINE)
     return match.group(1) if match else None
+
+
+def last_root_bump_commit(root: Path) -> str | None:
+    """The newest commit on HEAD that changed the root `version` line.
+
+    None if there is no such commit, for example in a shallow clone.
+    """
+    # POSIX regex for `git log -G`, which has no `\s`.
+    result = subprocess.run(  # noqa: S603
+        [_GIT, "log", "-1", "--format=%H", "-G", r"^version[[:space:]]*=", "HEAD", "--", "pyproject.toml"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    commit = result.stdout.strip()
+    return commit if result.returncode == 0 and commit else None
 
 
 def version_tuple(version: str) -> tuple[int, int, int] | None:
@@ -177,10 +198,8 @@ def compute(root: Path, base: str, today: date) -> tuple[dict, str, str, str, st
 
     severity = max(changed.values(), key=lambda v: _SEVERITY_RANK[v[2]])[2]
     root_pyproject = root / "pyproject.toml"
-    # Bumped from the root version already committed on disk, not from `base`:
-    # `base` (origin/main) only tells us which packages changed, and its own
-    # root version can legitimately lag behind develop's (e.g. a prior
-    # synthetic bump that hasn't been released/merged to main yet).
+    # Bumped from the root version on disk. `base` only tells us which
+    # packages changed.
     base_root_version = get_version(root_pyproject)
     new_root_version = bump_version(base_root_version, severity)
 
@@ -251,21 +270,23 @@ def check(root: Path, base: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", default="origin/main")
+    parser.add_argument("--base", default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
     root = workspace_root()
 
     if args.check:
-        check(root, args.base)
+        check(root, args.base or "origin/main")
         return
 
+    base = args.base or last_root_bump_commit(root) or "origin/main"
+    print(f"Comparing package versions against {base}")
     today = datetime.now(UTC).date()
-    result = compute(root, args.base, today)
+    result = compute(root, base, today)
 
     if result is None:
-        print(f"No package version changes since {args.base} — nothing to bump")
+        print(f"No package version changes since {base} — nothing to bump")
         return
 
     changed, base_root_version, new_root_version, new_pyproject_text, new_changelog_text = result

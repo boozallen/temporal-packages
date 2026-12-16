@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "foundry-doc-ingest-aws"
-version = "0.2.0"
+version = "0.2.1"
 license = "Apache-2.0"
 license-files = ["LICENSE*", "NOTICE*"]
 description = "AWS integration for document ingestion - S3 upload and Bedrock Knowledge Base sync"

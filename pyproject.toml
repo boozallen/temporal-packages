@@ -3,7 +3,7 @@
 
 [project]
 name = "temporal-packages-workspace"
-version = "1.1.0"
+version = "1.1.1"
 license = "Apache-2.0"
 license-files = ["LICENSE*", "NOTICE*"]
 description = "Monorepo workspace for Temporal-related Python packages"
@@ -26,6 +26,7 @@ dev = [
     "ruff>=0.8",
     "basedpyright>=1.19",
     "bandit[toml]>=1.7.0",
+    "pre-commit==4.7.0",
 ]
 
 [tool.uv]
@@ -118,4 +119,3 @@ branch = true
 
 [tool.coverage.report]
 fail_under = 70
-

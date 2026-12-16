@@ -22,76 +22,55 @@ compose them into a deployable worker.
 
 | Package | Description | Version (default branch) |
 |---------|-------------|--------------------------|
-| [foundry-temporal](packages/foundry-temporal/) | Core Temporal workflow utilities — activities, signals, queries, retry policies, storage abstraction, observability, and worker bootstrap | 4.0.0 |
-| [foundry-temporal-agents](packages/foundry-temporal-agents/) | Temporal integration helpers for calling Strands agents from workflows via the A2A protocol | 0.4.0 |
-| [foundry-doc-ingest](packages/foundry-doc-ingest/) | Document ingestion activities for Temporal workflows — file validation, local storage, provenance tracking | 0.2.0 |
-| [foundry-doc-ingest-aws](packages/foundry-doc-ingest-aws/) | AWS integration for document ingestion — S3 upload and Bedrock Knowledge Base sync | 0.2.0 |
+| [foundry-temporal](packages/foundry-temporal/) | Core Temporal workflow utilities — activities, signals, queries, retry policies, storage abstraction, observability, and worker bootstrap | 4.0.1 |
+| [foundry-temporal-agents](packages/foundry-temporal-agents/) | Temporal integration helpers for calling Strands agents from workflows via the A2A protocol | 0.4.1 |
+| [foundry-doc-ingest](packages/foundry-doc-ingest/) | Document ingestion activities for Temporal workflows — file validation, local storage, provenance tracking | 0.2.1 |
+| [foundry-doc-ingest-aws](packages/foundry-doc-ingest-aws/) | AWS integration for document ingestion — S3 upload and Bedrock Knowledge Base sync | 0.2.1 |
 
 All packages support Python 3.14 and 3.15.
 
 ## Installation
 
-Each package installs directly from this repository. Install only what you need.
-Releases are tagged per package, as `<package>/v<version>`; see this repo's tags
-(`git tag --list` or the [GitHub Releases page](https://github.com/boozallen/temporal-packages/releases)) for the current version of each package.
+Each release is published to the package index named by this repository's
+`pyproject.toml` (`[[tool.uv.index]]`), and each release on the
+[GitHub Releases page](https://github.com/boozallen/temporal-packages/releases)
+attaches the package's wheel for anyone who hosts the wheels in an index they control
+(Artifactory, AWS CodeArtifact, Sonatype Nexus, GitLab Package Registry, etc.), together
+with `foundry-agent-core`'s from the companion
+[foundry-agent-packages](https://github.com/boozallen/foundry-agent-packages/releases)
+repository. Point `uv` at the index you use;
+[Adopting these packages](docs/foundry/releases/adopting.md) covers hosting and verifying the wheels.
 
-```bash
-# foundry-temporal (needs foundry-agent-core from foundry-agent-packages)
-pip install \
-  "foundry-agent-core @ git+https://github.com/boozallen/foundry-agent-packages@foundry-agent-core/v1.4.0#subdirectory=packages/foundry-agent-core" \
-  "foundry-temporal @ git+https://github.com/boozallen/temporal-packages@foundry-temporal/v4.0.0#subdirectory=packages/foundry-temporal"
-
-# foundry-temporal-agents (needs foundry-temporal and foundry-agent-core)
-pip install \
-  "foundry-agent-core @ git+https://github.com/boozallen/foundry-agent-packages@foundry-agent-core/v1.4.0#subdirectory=packages/foundry-agent-core" \
-  "foundry-temporal @ git+https://github.com/boozallen/temporal-packages@foundry-temporal/v4.0.0#subdirectory=packages/foundry-temporal" \
-  "foundry-temporal-agents @ git+https://github.com/boozallen/temporal-packages@foundry-temporal-agents/v0.4.0#subdirectory=packages/foundry-temporal-agents"
-
-# foundry-doc-ingest
-pip install "foundry-doc-ingest @ git+https://github.com/boozallen/temporal-packages@foundry-doc-ingest/v0.2.0#subdirectory=packages/foundry-doc-ingest"
-
-# foundry-doc-ingest-aws (needs foundry-doc-ingest)
-pip install \
-  "foundry-doc-ingest @ git+https://github.com/boozallen/temporal-packages@foundry-doc-ingest/v0.2.0#subdirectory=packages/foundry-doc-ingest" \
-  "foundry-doc-ingest-aws @ git+https://github.com/boozallen/temporal-packages@foundry-doc-ingest-aws/v0.2.0#subdirectory=packages/foundry-doc-ingest-aws"
-```
-
-There is no public package index for these packages, so pip cannot find a sibling
-package by name unless you host the wheels in your own index (see
-[Adopting these packages](docs/foundry/releases/adopting.md)). Each command lists
-the siblings it needs.
-
-The `foundry-temporal/v4.0.0` and `foundry-temporal-agents/v0.4.0` releases
-support Python 3.14 and 3.15.
-
-These examples pin the latest release of each package when this README was
-last updated. A package's own README describes the code on the default
-branch, which can be newer than the release pinned here.
-
-With `uv`, add them to your `pyproject.toml`:
+In your project's `pyproject.toml`:
 
 ```toml
-[project]
-dependencies = [
-    "foundry-temporal",
-    "foundry-agent-core",
-]
+[[tool.uv.index]]
+name = "my-index"
+url = "https://<your-index>/simple"
+explicit = true
 
 [tool.uv.sources]
-foundry-temporal = { git = "https://github.com/boozallen/temporal-packages", subdirectory = "packages/foundry-temporal", tag = "foundry-temporal/v4.0.0" }
-foundry-agent-core = { git = "https://github.com/boozallen/foundry-agent-packages", subdirectory = "packages/foundry-agent-core", tag = "foundry-agent-core/v1.4.0" }
+foundry-agent-core = { index = "my-index" }
+foundry-temporal = { index = "my-index" }
+foundry-temporal-agents = { index = "my-index" }
 ```
 
-`foundry-temporal` depends on `foundry-agent-core` 1.4.0, which lives in the
-companion [foundry-agent-packages](https://github.com/boozallen/foundry-agent-packages)
-repository. uv only applies a source to a direct dependency, so list
-`foundry-agent-core` in `dependencies` and pin its tag.
+Then add the packages:
 
-**Intended adoption pattern:** installing straight from `github.com` is fine for
-evaluation, demos, and POCs. For production, build the wheels and mirror them into a
-package index you control (Artifactory, AWS CodeArtifact, Sonatype Nexus, GitLab Package
-Registry, etc.), then repoint your dependency specs at that index. Build a wheel with
-`just build <package>`.
+```bash
+uv add foundry-agent-core foundry-temporal foundry-temporal-agents
+```
+
+uv applies `[tool.uv.sources]` only to a project's direct dependencies, so with an
+`explicit = true` index a dependency you don't list (`foundry-agent-core`, needed by
+`foundry-temporal`) would be looked up on PyPI instead, where it isn't published. List
+every package you install from your index the same way: `foundry-doc-ingest-aws` needs
+`foundry-doc-ingest` beside it.
+
+The current release of every package here supports Python 3.14 and 3.15 (each
+package's `pyproject.toml` sets `requires-python = ">=3.14,<3.16"`).
+
+Build a wheel yourself with `just build <package>`.
 
 ## Getting Started
 
@@ -167,7 +146,7 @@ Working on the packages themselves, or verifying the repo before you depend on i
 ```bash
 git clone https://github.com/boozallen/temporal-packages.git
 cd temporal-packages
-just setup          # uv sync --all-packages --all-groups
+just setup          # uv sync --all-packages --all-groups, then pre-commit install
 ```
 
 **Verify**
@@ -225,10 +204,10 @@ Each package's version lives in its own `pyproject.toml` — the single source o
 
 ```bash
 just version foundry-temporal              # show
-just version-patch foundry-temporal        # 2.0.0 → 2.0.1
-just version-minor foundry-temporal        # 2.0.0 → 2.1.0
-just version-major foundry-temporal        # 2.0.0 → 3.0.0
-just version-set foundry-temporal 2.0.0    # explicit
+just version-patch foundry-temporal        # x.y.Z
+just version-minor foundry-temporal        # x.Y.0
+just version-major foundry-temporal        # X.0.0
+just version-set foundry-temporal <version>  # explicit
 ```
 
 ## Documentation

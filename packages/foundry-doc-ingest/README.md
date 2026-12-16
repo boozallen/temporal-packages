@@ -8,8 +8,8 @@ Document ingestion activities for Temporal workflows. Provides file validation, 
 pip install foundry-doc-ingest
 ```
 
-From your own package index (see [Adopting these packages](../../docs/foundry/releases/adopting.md)),
-or straight from a release tag as the [root README](../../README.md#installation) shows.
+From your own package index; see [Adopting these packages](../../docs/foundry/releases/adopting.md) and the
+[root README](../../README.md#installation) for the `pyproject.toml` it takes.
 
 Requires Python 3.14 or 3.15. The only runtime dependency is `temporalio`.
 

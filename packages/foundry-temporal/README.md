@@ -21,8 +21,8 @@ This package provides reusable baseline components for building Temporal-based w
 pip install foundry-temporal
 ```
 
-From your own package index (see [Adopting these packages](../../docs/foundry/releases/adopting.md)),
-or straight from a release tag as the [root README](../../README.md#installation) shows.
+From your own package index; see [Adopting these packages](../../docs/foundry/releases/adopting.md) and the
+[root README](../../README.md#installation) for the `pyproject.toml` it takes.
 
 ## Quick Start
 

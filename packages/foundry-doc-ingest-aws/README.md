@@ -8,8 +8,8 @@ AWS integration for document ingestion — S3 upload and Bedrock Knowledge Base 
 pip install foundry-doc-ingest-aws
 ```
 
-From your own package index (see [Adopting these packages](../../docs/foundry/releases/adopting.md)),
-or straight from a release tag as the [root README](../../README.md#installation) shows.
+From your own package index; see [Adopting these packages](../../docs/foundry/releases/adopting.md) and the
+[root README](../../README.md#installation) for the `pyproject.toml` it takes.
 
 Requires Python 3.14 or 3.15. Depends on `boto3`, `temporalio`, and [`foundry-doc-ingest`](../foundry-doc-ingest/).
 

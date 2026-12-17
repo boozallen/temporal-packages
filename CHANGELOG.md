@@ -13,6 +13,15 @@ Per-package versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
+### Changed
+
+- foundry-doc-ingest: 0.2.0 to 0.2.1
+- foundry-doc-ingest-aws: 0.2.0 to 0.2.1
+- foundry-temporal: 4.0.0 to 4.0.1
+- foundry-temporal-agents: 0.4.0 to 0.4.1
+
 ## [1.1.0] - 2026-11-20
 
 First public release.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "foundry-doc-ingest"
-version = "0.2.0"
+version = "0.2.1"
 license = "Apache-2.0"
 license-files = ["LICENSE*", "NOTICE*"]
 description = "Document ingestion activities for Temporal workflows - file validation, local storage, and provenance tracking"

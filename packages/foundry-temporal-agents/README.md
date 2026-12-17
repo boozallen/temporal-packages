@@ -8,8 +8,8 @@ Temporal integration helpers for calling Strands agents from workflows and activ
 pip install foundry-temporal-agents
 ```
 
-From your own package index (see [Adopting these packages](../../docs/foundry/releases/adopting.md)),
-or straight from a release tag as the [root README](../../README.md#installation) shows.
+From your own package index; see [Adopting these packages](../../docs/foundry/releases/adopting.md) and the
+[root README](../../README.md#installation) for the `pyproject.toml` it takes.
 
 ## What To Use
 

@@ -75,10 +75,15 @@ tests/
 
 ### Prerequisites
 
-Install test dependencies:
+The test dependencies (`pytest`, `pytest-asyncio`, `pytest-cov`) are in the workspace's
+`dev` dependency group. Install them from the repository root:
 ```bash
-pip install pytest pytest-asyncio pytest-cov pytest-mock
+just setup
 ```
+
+Then activate the workspace's virtual environment (`source .venv/bin/activate`, or
+`.venv\Scripts\Activate.ps1` in PowerShell) and run the commands below from
+`packages/foundry-temporal`.
 
 ### Run All Tests
 ```bash
@@ -89,15 +94,19 @@ pytest
 The unit/integration split is by directory, not by marker.
 ```bash
 pytest tests/unit
-pytest tests/integration
+pytest tests/integration --no-cov
 ```
 
 ### Run Specific Test Modules
 ```bash
-pytest tests/unit/test_errors.py
-pytest tests/unit/test_models.py
-pytest tests/unit/test_storage.py
+pytest tests/unit/test_errors.py --no-cov
+pytest tests/unit/test_models.py --no-cov
+pytest tests/unit/test_storage.py --no-cov
 ```
+
+The integration tier, a single module and a single test each cover less of the package
+than the 70% coverage gate (`--cov-fail-under=70` in the package's `pyproject.toml`), so
+their runs pass `--no-cov`.
 
 ### Skip Cross-Cutting Traits
 Markers remain for traits no directory expresses.
@@ -113,8 +122,8 @@ pytest --cov=foundry_temporal --cov-report=html
 # Generate terminal coverage report
 pytest --cov=foundry_temporal --cov-report=term-missing
 
-# Fail if coverage below 85%
-pytest --cov=foundry_temporal --cov-fail-under=85
+# Fail if coverage below 70%
+pytest --cov=foundry_temporal --cov-fail-under=70
 ```
 
 ### Async Test Support
@@ -209,7 +218,7 @@ pytest -v --tb=long
 
 ### Debug Specific Test
 ```bash
-pytest tests/unit/test_storage.py::TestDynamoDBStorage::test_store_document_success -s
+pytest tests/unit/test_storage.py::TestDynamoDBStorage::test_store_document_success -s --no-cov
 ```
 
 ### Coverage Analysis
@@ -231,7 +240,7 @@ The test suite is designed for CI/CD environments:
 ```yaml
 - name: Run Tests
   run: |
-    pytest --cov=foundry_temporal --cov-report=xml --cov-fail-under=85
+    pytest --cov=foundry_temporal --cov-report=xml --cov-fail-under=70
 - name: Upload Coverage
   uses: codecov/codecov-action@v3
   with:
@@ -239,7 +248,7 @@ The test suite is designed for CI/CD environments:
 ```
 
 ### Quality Gates
-- Minimum 85% test coverage required
+- Minimum 70% test coverage required (`--cov-fail-under=70` in `pyproject.toml`)
 - All tests must pass
 - No undefined markers allowed
 - Strict configuration validation

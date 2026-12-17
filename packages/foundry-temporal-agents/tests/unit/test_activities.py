@@ -798,14 +798,12 @@ class TestStrandsAgentDataclassActivityDecorator:
 # because Temporal doesn't support local classes for workflows
 @workflow.defn
 class TestDocumentationPatternWorkflow:
-    """Test workflow that uses the exact pattern from documentation"""
+    """Test workflow that calls the dataclass activity the way a workflow is expected to"""
 
     @workflow.run
     async def run(self, agent_url: str):
-        """This workflow uses the EXACT pattern from dataclass-best-practices.md lines 86-90"""
         from foundry_temporal_agents import StrandsAgentTaskInput, call_strands_agent_dataclass
 
-        # This is the EXACT pattern from the documentation (line 86-90)
         input_data = StrandsAgentTaskInput(
             task="Analyze this document and extract key insights",
             query_extra_data={"file": "document.pdf", "format": "markdown"},
@@ -813,7 +811,6 @@ class TestDocumentationPatternWorkflow:
             additional_params={"priority": "high"},
         )
 
-        # EXACT pattern from documentation - line 86-90
         result = await workflow.execute_activity(
             call_strands_agent_dataclass,
             args=[agent_url, input_data],
@@ -825,23 +822,10 @@ class TestDocumentationPatternWorkflow:
 
 
 class TestWorkflowUsagePattern:
-    """Tests verifying workflow usage pattern matches documentation"""
+    """Tests verifying the activity accepts the arguments a workflow passes it"""
 
     @pytest.mark.asyncio
     async def test_call_strands_agent_dataclass_with_documented_pattern(self):
-        """
-        Test that call_strands_agent_dataclass accepts args in the pattern shown in documentation.
-
-        This verifies the usage pattern from dataclass-best-practices.md:
-        ```python
-        result = await workflow.execute_activity(
-            call_strands_agent_dataclass,
-            args=[agent_url, input_data],
-            start_to_close_timeout=timedelta(minutes=5),
-            retry_policy=RetryPolicy(maximum_attempts=3)
-        )
-        ```
-        """
         from datetime import timedelta
 
         from foundry_temporal_agents import StrandsAgentTaskInput, call_strands_agent_dataclass

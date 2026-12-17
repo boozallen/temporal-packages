@@ -15,6 +15,13 @@ from foundry_temporal_agents.exceptions import (
 from foundry_temporal_agents.query_client import StrandsQueryClient
 
 
+@pytest.fixture(autouse=True)
+def _no_backoff_wait():
+    """Skip the client's real retry backoff waits."""
+    with patch("asyncio.sleep", new_callable=AsyncMock):
+        yield
+
+
 class TestStrandsQueryClient:
     """Test suite for StrandsQueryClient functionality."""
 
@@ -245,9 +252,8 @@ class TestStrandsQueryClient:
         )
         mock_session.post.return_value.__aenter__.return_value = mock_response
 
-        with patch("asyncio.sleep"):
-            with pytest.raises(AgentNotFoundError) as exc_info:
-                await client_with_session.query_agent("test query")
+        with pytest.raises(AgentNotFoundError) as exc_info:
+            await client_with_session.query_agent("test query")
 
         assert exc_info.value.status is None
         assert "HTTP 200" not in str(exc_info.value)

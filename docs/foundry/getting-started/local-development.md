@@ -12,7 +12,6 @@ Clone `temporal-packages` alongside your consuming application:
 │   └── packages/
 │       ├── foundry-temporal/
 │       └── foundry-doc-ingest/
-│       ...  
 └── my-app/  # your consuming application
 ```
 

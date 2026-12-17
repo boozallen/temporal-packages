@@ -18,6 +18,13 @@ from foundry_temporal_agents.exceptions import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _no_backoff_wait():
+    """Skip the client's real retry backoff waits."""
+    with patch("asyncio.sleep", new_callable=AsyncMock):
+        yield
+
+
 class TestStrandsAgentClient:
     @pytest.fixture
     def client(self):
@@ -345,8 +352,7 @@ class TestStrandsAgentClient:
         mock_session.post.side_effect = [error_response, success_response]
         client._session = mock_session
 
-        with patch("asyncio.sleep"):  # Mock sleep to speed up test
-            result = await client.call_agent("test task")
+        result = await client.call_agent("test task")
 
         assert result == "success"
         assert mock_session.post.call_count == 2
@@ -383,9 +389,8 @@ class TestStrandsAgentClient:
         mock_session.post.return_value = error_response
         client._session = mock_session
 
-        with patch("asyncio.sleep"):  # Mock sleep to speed up test
-            with pytest.raises(AgentNotFoundError) as exc_info:
-                await client.call_agent("test task")
+        with pytest.raises(AgentNotFoundError) as exc_info:
+            await client.call_agent("test task")
 
         assert exc_info.value.status == status
         assert isinstance(exc_info.value, AgentUnavailableError)
@@ -406,9 +411,8 @@ class TestStrandsAgentClient:
         mock_session.post.return_value = html_response
         client._session = mock_session
 
-        with patch("asyncio.sleep"):
-            with pytest.raises(A2AProtocolError):
-                await client.call_agent("test task")
+        with pytest.raises(A2AProtocolError):
+            await client.call_agent("test task")
 
         # Retried like the other protocol errors: max_retries + 1 attempts (2 + 1 = 3)
         assert mock_session.post.call_count == 3
@@ -419,9 +423,8 @@ class TestStrandsAgentClient:
         mock_session.post.side_effect = aiohttp.ClientError()
         client._session = mock_session
 
-        with patch("asyncio.sleep"):  # Mock sleep to speed up test
-            with pytest.raises(AgentNotFoundError):
-                await client.call_agent("test task")
+        with pytest.raises(AgentNotFoundError):
+            await client.call_agent("test task")
 
         # Should try max_retries + 1 times (2 + 1 = 3)
         assert mock_session.post.call_count == 3

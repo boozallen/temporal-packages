@@ -15,6 +15,7 @@ sync:
 
 # Set up the local development environment
 setup: sync
+    -uv run --all-packages --all-groups pre-commit install
     @echo "Development environment ready"
 
 # Add a runtime dependency to the workspace
@@ -53,12 +54,12 @@ type-check:
     uv run basedpyright packages/*/src
 
 # Run every quality gate: lint, format, type-check, test
-check: lint format type-check test
+check: lint format type-check test test-scripts
     @echo "All quality checks passed"
 
-# Run the full gate the same way CI does (useful before opening a PR)
+# Run the full gate (useful before opening a PR)
 ci: check
-    @echo "CI checks passed"
+    @echo "All checks passed"
 
 # Run ruff lint + bandit on a single package
 lint-pkg pkg:
@@ -178,6 +179,10 @@ test-unit: (_test-loop "tests/unit" "false")
 # Run the integration tier only (tests/integration/); 0 collected is not a failure
 test-integration: (_test-loop "tests/integration" "true")
 
+# Run the tests for the scripts in scripts/
+test-scripts:
+    uv run pytest scripts/tests -q -p no:cacheprovider
+
 # Run one package's full suite (same root-relative --cov override as the loop)
 test-pkg pkg:
     #!/usr/bin/env bash
@@ -233,7 +238,7 @@ bump-synthetic-version:
     uv lock
 
 # Verify the root pyproject.toml and CHANGELOG.md already reflect
-# bump-synthetic-version's output. Used in CI; fails with the fix
+# bump-synthetic-version's output. Fails with the fix
 # command if a developer forgot to run it.
 check-synthetic-version:
     uv run python scripts/bump_synthetic_version.py --check

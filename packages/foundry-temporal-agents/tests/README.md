@@ -20,8 +20,9 @@ and [`tests/integration/`](integration/) holds tests needing external services o
 - [`unit/test_init.py`](unit/test_init.py) - Tests for package imports and initialization
 - [`conftest.py`](conftest.py) - Test fixtures and configuration
 
-The integration tier is currently empty: every test here mocks its HTTP and
-Temporal dependencies, so none needs a live service or real credentials.
+The integration tier runs workflows on Temporal's time-skipping test server,
+which the tests start themselves, so it needs no running Temporal server and no
+credentials.
 
 ## Running Tests
 
@@ -36,11 +37,15 @@ pytest --cov=foundry_temporal_agents --cov-report=term-missing
 
 # Run one tier
 pytest tests/unit
-pytest tests/integration
+pytest tests/integration --no-cov
 
 # Run specific test file
-pytest tests/unit/test_client.py
+pytest tests/unit/test_client.py --no-cov
 ```
+
+The integration tier and a single file each cover less of the package than the 70%
+coverage gate (`--cov-fail-under=70` in the package's `pyproject.toml`), so their
+runs pass `--no-cov`.
 
 ## Test Categories
 

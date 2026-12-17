@@ -31,7 +31,7 @@ This is a Python monorepo managed with [uv](https://docs.astral.sh/uv/) and
 Install all dependencies:
 
 ```bash
-just setup          # uv sync --all-packages --all-groups
+just setup          # uv sync --all-packages --all-groups, then pre-commit install
 ```
 
 Verify your setup:
@@ -140,14 +140,12 @@ repository) as a published, hash-locked release rather than from a local checkou
 
 ## Review and Merge Process
 
-This project uses a maintainer-controlled merge model:
+This project uses a maintainer-controlled merge model. The ruleset on `develop` enforces
+the following:
 
-- Only designated maintainers (defined in [`.github/CODEOWNERS`](.github/CODEOWNERS))
-  can merge pull requests
-- At least two approving reviews are required
-- At least one CODEOWNERS review is required
+- At least one approving review is required
 - Stale approvals are dismissed when new commits are pushed
-- No bypass is allowed — maintainers follow the same review process
+- Force pushes and branch deletion are blocked
 
 ## Reporting Security Issues
 

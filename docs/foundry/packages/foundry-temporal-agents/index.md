@@ -1,7 +1,7 @@
 # foundry-temporal-agents
 
 ![Status: Available](https://img.shields.io/badge/status-available-brightgreen)
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.4.1-blue)
 ![Python](https://img.shields.io/badge/python-3.14%20%7C%203.15-blue)
 
 Temporal activities and clients for calling Strands agents from workflows,
@@ -14,8 +14,8 @@ over the A2A (Agent-to-Agent) JSON-RPC protocol or the Query REST API.
 Install a released wheel from this repo's
 [GitHub Releases](https://github.com/boozallen/temporal-packages/releases).
 See [Adopting these packages](../../releases/adopting.md) for
-the full flow - installing from a release tag for evaluation, or hosting
-the wheel in your own index for production, plus verifying the SBOM.
+the full flow - hosting the wheel in your own index, consuming it from
+there, and verifying the SBOM.
 
 ## Quickstart
 

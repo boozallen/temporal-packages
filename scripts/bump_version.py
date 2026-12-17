@@ -43,7 +43,7 @@ def get_pyproject_path(package_name: str) -> Path:
 
 def get_version(pyproject_path: Path) -> str:
     """Extract version from pyproject.toml."""
-    content = pyproject_path.read_text()
+    content = pyproject_path.read_text(encoding="utf-8")
     match = re.search(r'^version\s*=\s*"([^"]+)"', content, re.MULTILINE)
     if not match:
         print(f"Error: Could not find version in {pyproject_path}", file=sys.stderr)
@@ -53,7 +53,7 @@ def get_version(pyproject_path: Path) -> str:
 
 def set_version(pyproject_path: Path, new_version: str) -> None:
     """Write new version to pyproject.toml."""
-    content = pyproject_path.read_text()
+    content = pyproject_path.read_text(encoding="utf-8")
     updated = re.sub(
         r'^version\s*=\s*"[^"]+"',
         f'version = "{new_version}"',
@@ -61,7 +61,7 @@ def set_version(pyproject_path: Path, new_version: str) -> None:
         count=1,
         flags=re.MULTILINE,
     )
-    pyproject_path.write_text(updated)
+    pyproject_path.write_text(updated, encoding="utf-8", newline="\n")
 
 
 def bump_version(current: str, part: str) -> str:
@@ -116,7 +116,7 @@ def main() -> None:
     if command in ("patch", "minor", "major"):
         new_version = bump_version(current_version, command)
         set_version(pyproject_path, new_version)
-        print(f"{package_name}: {current_version} → {new_version}")
+        print(f"{package_name}: {current_version} -> {new_version}")
         return
 
     if command == "set":
@@ -131,7 +131,7 @@ def main() -> None:
             sys.exit(1)
 
         set_version(pyproject_path, new_version)
-        print(f"{package_name}: {current_version} → {new_version}")
+        print(f"{package_name}: {current_version} -> {new_version}")
         return
 
     print(f"Error: Unknown command '{command}'", file=sys.stderr)

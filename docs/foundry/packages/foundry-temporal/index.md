@@ -1,7 +1,7 @@
 # foundry-temporal
 
 ![Status: Available](https://img.shields.io/badge/status-available-brightgreen)
-![Version](https://img.shields.io/badge/version-4.0.0-blue)
+![Version](https://img.shields.io/badge/version-4.0.1-blue)
 ![Python](https://img.shields.io/badge/python-3.14%20%7C%203.15-blue)
 
 Framework-agnostic building blocks for Temporal workflows and workers:
@@ -15,8 +15,8 @@ bootstrap. **Depends on:** `foundry-agent-core` (from
 Install a released wheel from this repo's
 [GitHub Releases](https://github.com/boozallen/temporal-packages/releases).
 See [Adopting these packages](../../releases/adopting.md) for
-the full flow - installing from a release tag for evaluation, or hosting
-the wheel in your own index for production, plus verifying the SBOM.
+the full flow - hosting the wheel in your own index, consuming it from
+there, and verifying the SBOM.
 
 ## Quickstart
 

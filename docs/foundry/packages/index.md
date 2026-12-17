@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Packages
 
-Five Foundry packages live under [`packages/`](../../../packages/), each independently versioned.
+Four Foundry packages live under [`packages/`](../../../packages/), each independently versioned.
 Each ships its own wheel and CHANGELOG; consumers pick the subset they need.
 
 ## `foundry-temporal`

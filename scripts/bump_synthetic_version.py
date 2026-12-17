@@ -4,12 +4,12 @@
 """Bump the monorepo's synthetic root version from per-package version changes.
 
 The root `pyproject.toml` version and root `CHANGELOG.md` are not released on
-their own — they are a derived summary of package version changes. This
+their own: they are a derived summary of package version changes. This
 script computes that summary: it compares every `packages/*/pyproject.toml`
 version against the same file on a base ref, classifies each changed
 package's bump as major, minor or patch, and bumps the root version already
 on disk by the highest severity found. A brand new package (absent from the
-base ref) counts as a minor bump — additive, not breaking, but more than a
+base ref) counts as a minor bump: additive, not breaking, but more than a
 patch.
 
 When bumping, the base ref defaults to the commit where the root version
@@ -49,7 +49,7 @@ _GIT = shutil.which("git") or "git"
 
 _SEVERITY_RANK = {"patch": 1, "minor": 2, "major": 3}
 # Everything from the `## [Unreleased]` heading up to (not including) the next
-# version heading, or end of file if there isn't one yet — the whole section,
+# version heading, or end of file if there isn't one yet: the whole section,
 # not just its heading line, since it may already carry hand-written notes.
 _UNRELEASED_RE = re.compile(r"^## \[Unreleased\].*?(?=^## \[|\Z)", re.MULTILINE | re.DOTALL)
 
@@ -65,7 +65,7 @@ def package_dirs(root: Path) -> list[str]:
 def version_at_ref(root: Path, ref: str, relative_path: str) -> str | None:
     """The version in `relative_path` as it was at `ref`.
 
-    None if the file did not exist there yet — a package new since that ref.
+    None if the file did not exist there yet: a package new since that ref.
     """
     # List args, no shell=True: `ref`/`relative_path` reach argv directly,
     # never a shell, so there is no injection sink here (STIG V-222604).
@@ -113,7 +113,7 @@ def version_tuple(version: str) -> tuple[int, int, int] | None:
 def classify_bump(old: str | None, new: str) -> str | None:
     """major, minor or patch, or None if the version did not change.
 
-    A package absent from the base ref is new, not changed — see the
+    A package absent from the base ref is new, not changed; see the
     module docstring for why that counts as minor rather than patch or major.
     """
     if old is None:
@@ -165,9 +165,9 @@ def apply_changelog_section(changelog_text: str, version: str, section: str) -> 
     """Insert `section` right after the whole `## [Unreleased]` section.
 
     Any hand-written notes already under Unreleased are left exactly where
-    they are, above the new section — this only adds a new section after them.
+    they are, above the new section; this only adds a new section after them.
 
-    A no-op if `version` already has a heading — running this again against
+    A no-op if `version` already has a heading; running this again against
     an already-bumped changelog (as `--check` does) must not insert a
     duplicate section.
 
@@ -227,7 +227,7 @@ def check(root: Path, base: str) -> None:
     strictly increased from its value at `base`, and `CHANGELOG.md` has
     exactly one heading for the current root version. A manually-chosen
     version (overriding what `bump-synthetic-version` would have picked)
-    still passes, as long as both files agree with each other — recomputing
+    still passes, as long as both files agree with each other; recomputing
     the exact bump here would always disagree with whatever's already been
     bumped once, since the bump is itself not idempotent.
     """

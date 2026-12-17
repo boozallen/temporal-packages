@@ -5,7 +5,8 @@ sidebar_position: 1
 # Adopting these packages
 
 `temporal-packages` ships releases as **GitHub Releases**. Each release
-attaches one package's wheel, its source distribution, and a Syft SBOM.
+attaches one package's wheel, its source distribution, a CycloneDX SBOM and,
+when the scan ran, a Grype vulnerability report.
 There is no public PyPI mirror yet — host the wheel in your own index
 and point `uv` / `pip` at it.
 
@@ -20,7 +21,8 @@ covers one package and includes:
 
 - **Wheel:** `foundry_<name>-<version>-py3-none-any.whl`
 - **Source distribution:** `foundry_<name>-<version>.tar.gz`
-- **SBOM:** `sbom-*.cyclonedx.json`
+- **SBOM:** `<package>-sbom.json` (CycloneDX, built from the package's locked dependencies)
+- **Vulnerability report:** `<package>-grype.json`, when the scan ran
 
 Tags follow the per-package version in each package's `pyproject.toml`, in
 the form `<package>/v<version>`. A typical tag is `foundry-temporal/v4.0.1`. Releases never re-publish an
@@ -36,7 +38,9 @@ The wheels are vanilla PEP 427 artifacts; any tool that serves a PyPI-compatible
 index works. Common patterns:
 
 - **JFrog Artifactory** — create a *local PyPI* repo and upload the wheel files.
-- **AWS CodeArtifact** — `aws codeartifact publish-package-version` per wheel.
+- **AWS CodeArtifact** — `aws codeartifact login --tool twine --domain <domain> --repository <repo>`,
+  then `twine upload --repository codeartifact <wheel>` per wheel (`publish-package-version` takes
+  generic packages only, not wheels).
 - **`devpi` / `pypiserver` / nginx auto-index** — point them at a local mirror
   directory you populate from `gh release download`.
 
